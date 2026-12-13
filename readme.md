@@ -59,6 +59,20 @@ python app.py "http://localhost/login.php" -m POST -p username --post-data "user
 
 ---
 
+## 📊 Sample Output
+
+### Terminal Scan Output Example
+```text
+2026-12-13 18:40:00,123 - INFO - Starting SQL Injection scan on http://localhost/vulnerable.php?id=1 (Parameter: 'id', Method: GET)
+2026-12-13 18:40:00,456 - INFO - Tested payload: ' OR 1=1-- - Safe
+2026-12-13 18:40:00,789 - WARNING - VULNERABLE Found! Payload: ' OR 1=1-- | Triggered SQL error signature: 'SQL syntax'
+2026-12-13 18:40:02,123 - WARNING - VULNERABLE Found! Payload: ' AND (SELECT 1 FROM (SELECT(SLEEP(3)))a)-- | Response delayed by 3.12s (Time-based blind SQLi)
+2026-12-13 18:40:02,300 - INFO - Scan report saved to report.json
+2026-12-13 18:40:02,305 - WARNING - Scan completed. Total vulnerabilities found: 2
+```
+
+---
+
 ## ⚠️ Disclaimer
 
 This tool is strictly intended for **educational purposes, defensive verification, and ethical security testing in authorized lab environments** (such as DVWA or local staging servers). Never scan public websites without explicit written permission.
