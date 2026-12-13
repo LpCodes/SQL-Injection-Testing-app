@@ -1,28 +1,32 @@
 # ⚠️ SQL Injection Testing Tool
 
-This tool is designed to test a given URL for SQL injection vulnerabilities. It uses a list of common SQL injection payloads to inject into the URL and checks if the response contains any SQL errors or vulnerabilities. The tool is intended for educational purposes and ethical security testing.
+This tool is designed to test web applications for SQL injection (SQLi) vulnerabilities for **educational purposes and ethical security testing only**. It supports multiple HTTP methods, customizable target parameters, error-based checks, and time-based blind SQL injection detection.
+
+---
 
 ## 📝 Disclaimer
 
-This tool is intended for **educational purposes and ethical security testing only**. Do not use it to attack websites without proper authorization. Unauthorized testing may violate local laws and could result in legal consequences. The author assumes no responsibility for any misuse or damage caused by this tool. Use responsibly and with proper authorization.
+This tool is strictly intended for **educational purposes, defensive verification, and ethical security testing in authorized lab environments** (such as DVWA, PortSwigger Web Security Academy, or local staging servers). Do not use this tool against public websites or systems without explicit prior written authorization. The author assumes no responsibility for misuse or damage.
 
 ---
 
 ## 🚀 Features
 
-- Tests for SQL injection vulnerabilities using a comprehensive list of payloads.
-- Detects common SQL error messages in responses.
-- Supports customizable timeout and delay between requests.
-- Verbose mode for detailed debugging output.
-- Randomized User-Agent headers to avoid detection.
-- Interactive mode to pause and continue testing.
+- **Multi-Method Support:** Test via both `GET` and `POST` requests.
+- **Custom Parameter Targeting:** Specify any vulnerable parameter name (e.g., `id`, `user`, `search`).
+- **Multiple Detection Techniques:**
+  - **Error-Based Detection:** Identifies database error disclosures.
+  - **Time-Based Blind Detection:** Detects delays using database sleep functions.
+- **Concurrent Scanning:** Multi-threaded execution for faster test cycles.
+- **JSON Report Export:** Save scan findings directly to a JSON report file for audit and review.
+- **Randomized User-Agents:** Avoids simple signature blocks during lab testing.
 
 ---
 
 ## 🛠️ Installation
 
-1. Ensure you have Python 3.x installed on your system.
-2. Install the required dependencies by running the following command:
+1. Ensure you have Python 3.x installed.
+2. Install required dependencies:
    ```bash
    pip install requests
    ```
@@ -31,73 +35,68 @@ This tool is intended for **educational purposes and ethical security testing on
 
 ## 🖥️ Usage
 
-Run the tool by passing the target URL as an argument. Additional options are available for customization.
-
-### Basic Usage
+### Basic GET Request Scan
 ```bash
-python app.py "http://example.com/vulnerable_page.php?id="
+python app.py "http://localhost/vulnerable.php?id=1" -p id
 ```
 
-### Advanced Usage
+### POST Request Scan with Custom Timeout and Report Export
 ```bash
-python app.py "http://example.com/vulnerable_page.php?id=" --timeout 10 --delay 1 --verbose
+python app.py "http://localhost/login.php" -m POST -p username --post-data "username=admin&password=123" -o report.json
 ```
 
 ### Command-Line Options
-| Option          | Description                                                                 |
-|-----------------|-----------------------------------------------------------------------------|
-| `url`           | The target URL to test for SQL injection vulnerabilities.                   |
-| `-t`, `--timeout`| Request timeout in seconds (default: 5).                                   |
-| `-d`, `--delay`  | Delay between requests in seconds (default: 0.5).                          |
-| `-v`, `--verbose`| Enable verbose output for detailed debugging.                              |
+| Option | Description |
+| :--- | :--- |
+| `url` | The target URL to test |
+| `-p`, `--param` | Target parameter name to inject (default: `id`) |
+| `-m`, `--method` | HTTP Method (`GET` or `POST`, default: `GET`) |
+| `--post-data` | POST body parameters string when using POST |
+| `-t`, `--timeout` | Request timeout in seconds (default: 7) |
+| `-d`, `--delay` | Delay between requests in seconds (default: 0.2) |
+| `-o`, `--output` | Save results to a JSON report file |
 
 ---
 
-## 💻 Example
+## 📊 Expected Output
 
-### Testing a URL
-```bash
-python app.py "http://example.com/vulnerable_page.php?id="
+### Example Terminal Scan Output
+```text
+2026-12-13 18:35:00,123 - INFO - Starting SQL Injection scan on http://localhost/vulnerable.php?id=1 (Parameter: 'id', Method: GET)
+2026-12-13 18:35:00,456 - INFO - Tested payload: ' OR 1=1-- - - Safe
+2026-12-13 18:35:00,789 - WARNING - VULNERABLE Found! Payload: ' OR 1=1-- | Triggered SQL error signature: 'SQL syntax'
+2026-12-13 18:35:01,012 - INFO - Tested payload: ' UNION SELECT null, null-- - Safe
+2026-12-13 18:35:02,543 - WARNING - VULNERABLE Found! Payload: ' AND (SELECT 1 FROM (SELECT(SLEEP(3)))a)-- | Response delayed by 3.12s (Time-based blind SQLi)
+2026-12-13 18:35:02,800 - INFO - Scan report saved to report.json
+2026-12-13 18:35:02,805 - WARNING - Scan completed. Total vulnerabilities found: 2
 ```
 
-### Output
+### Example JSON Report (`report.json`)
+```json
+{
+    "target": "http://localhost/vulnerable.php?id=1",
+    "parameter": "id",
+    "method": "GET",
+    "vulnerabilities_detected": 2,
+    "results": [
+        {
+            "payload": "' OR 1=1--",
+            "type": "error",
+            "vulnerable": true,
+            "details": "Triggered SQL error signature: 'SQL syntax'"
+        },
+        {
+            "payload": "' AND (SELECT 1 FROM (SELECT(SLEEP(3)))a)--",
+            "type": "time",
+            "vulnerable": true,
+            "details": "Response delayed by 3.12s (Time-based blind SQLi)"
+        }
+    ]
+}
 ```
-2023-10-15 12:34:56,789 - INFO - Testing payload: ' OR 1=1--
-2023-10-15 12:34:57,123 - WARNING - Vulnerable to SQL injection with payload: ' OR 1=1--
-Continue testing? (y/n): y
-2023-10-15 12:34:57,456 - INFO - Testing payload: ' OR '1'='1
-2023-10-15 12:34:57,789 - INFO - No vulnerabilities detected.
-```
-
----
-
-## ⚠️ Notes
-
-- This tool is a **basic example** and may not cover all possible SQL injection scenarios. It is important to use it responsibly and with proper authorization.
-- Always replace `"http://example.com/vulnerable_page.php?id="` with the actual URL you want to test.
-- Be cautious when testing production systems. Use this tool only in environments where you have explicit permission to conduct security testing.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! If you would like to contribute to this repository, please follow these steps:
-
-1. Fork the repository.
-2. Create a new branch for your feature or bugfix.
-3. Make your changes and ensure they are well-documented and thoroughly tested.
-4. Submit a pull request with a clear description of your changes.
 
 ---
 
 ## 📜 License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
----
-
-## 🙏 Acknowledgments
-
-- Inspired by various open-source security tools and educational resources.
-
-
+Licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
